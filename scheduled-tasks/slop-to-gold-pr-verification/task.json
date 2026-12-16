@@ -1,5 +1,5 @@
 {
   "title": "Verify my open PRs with slop-to-gold",
   "description": "Verify my new or changed open PRs in any GitHub repository with slop-to-gold and post a commit status",
-  "schedule": "57 7-20 * * 1-5"
+  "schedule": "45 7-20 * * 1-5"
 }
