@@ -14,7 +14,7 @@ The only writes are commit statuses on your own PRs, a usage ledger file and tem
 ## Set it up
 
 1. Install the skill first (see the [main README](../../README.md)).
-2. In the Claude desktop app, create a scheduled task with the title, description and schedule in [`task.json`](task.json) and the contents of [`prompt.md`](prompt.md) as its prompt. The schedule there is hourly at :57, 07:57 to 20:57, Monday to Friday.
+2. In the Claude desktop app, create a scheduled task with the title, description and schedule in [`task.json`](task.json) and the contents of [`prompt.md`](prompt.md) as its prompt. The schedule there is hourly at :45, 07:45 to 20:45, Monday to Friday. The app adds a fixed delay to each recurring task (up to about 15 minutes), so check the next run time it shows and adjust the minute if you want runs to start at a given time.
 3. Set your own values in the **Config** block at the top of the prompt: your `LOGIN`, the repos in scope, PRs to skip, and where your clones live. Either edit the task by hand, or keep them in a private file and let `scripts/sync.py` fill them in (see [Keeping a local setup in sync](../../README.md#keeping-a-local-setup-in-sync)).
 
 The task needs `gh` logged in on the laptop with permission to write commit statuses on the repos in scope (any repo where you can push).
