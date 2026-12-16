@@ -1,0 +1,37 @@
+# Scheduled task: verify my PRs with slop-to-gold
+
+A wrapper that runs the [slop-to-gold](../../skill/slop-to-gold/SKILL.md) skill on your own open pull requests and records each verdict as a GitHub commit status (context `slop-to-gold`). It runs on your laptop as a local scheduled task in the Claude desktop app, with your own `gh` login.
+
+## What it does on each run
+
+1. Finds your open PRs (drafts included) in every repo, or in the repos you list.
+2. Skips heads that already have a `slop-to-gold` verdict, and copies the verdict to a new head whose patch is unchanged (a rebase, an amended message), without running anything.
+3. Checks your plan's usage before spending: if verifying would take the 5-hour window over 50% or the weekly one over 30%, it holds the PRs, sends you a push notification and asks which ones to run.
+4. Verifies at most 2 PRs per run in throwaway git worktrees, never in your working copies, and posts PASS / PASS+NOTES (success), FAIL (failure) or BLOCKED (error) on the head SHA.
+
+The only writes are commit statuses on your own PRs, a usage ledger file and temporary worktrees (plus a clone, if a repo isn't cloned yet under `~/projects`).
+
+## Set it up
+
+1. Install the skill first (see the [main README](../../README.md)).
+2. In the Claude desktop app, create a scheduled task with the title, description and schedule in [`task.json`](task.json) and the contents of [`prompt.md`](prompt.md) as its prompt. The schedule there is hourly at :57, 07:57 to 20:57, Monday to Friday.
+3. Set your own values in the **Config** block at the top of the prompt: your `LOGIN`, the repos in scope, PRs to skip, and where your clones live. Either edit the task by hand, or keep them in a private file and let `scripts/sync.py` fill them in (see [Keeping a local setup in sync](../../README.md#keeping-a-local-setup-in-sync)).
+
+The task needs `gh` logged in on the laptop with permission to write commit statuses on the repos in scope (any repo where you can push).
+
+## Reading the results
+
+On the PR, the checks list shows a `slop-to-gold` status. The description carries the verdict, the number of blocking findings and notes, and the patch id (`patch <12 chars>`) that the verdict covers. The full report is in the task's run in the desktop app.
+
+| Status | Meaning |
+|---|---|
+| success | PASS or PASS+NOTES |
+| failure | FAIL: at least one blocking finding proven by a run |
+| error `BLOCKED: …` | the change could not be run |
+| error `run failed: …` | the run itself broke; retried at most twice per head |
+| pending `running` | a run is on it |
+| pending `awaiting approval` | held by the usage gate; answer in the task's session |
+
+## Usage ledger
+
+`LEDGER` (default `~/.claude/scheduled-tasks/slop-to-gold-pr-verification/usage.tsv`) gets one row per verified PR, with usage before and after. The gate uses the last rows to estimate what the next PR will cost. If you rename the task, the default path still points at the old folder, which is fine; change it only if you want a fresh history.

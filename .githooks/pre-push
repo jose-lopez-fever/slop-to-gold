@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Scan every commit that the remote does not have yet, including messages and authors.
+set -euo pipefail
+sync="$(git rev-parse --show-toplevel)/scripts/sync.py"
+while read -r _ sha _ _; do
+  [[ "$sha" =~ ^0+$ ]] && continue
+  python3 "$sync" leaks "$sha" --not "--remotes=$1" </dev/null
+done
