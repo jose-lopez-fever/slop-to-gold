@@ -1,5 +1,7 @@
 # slop-to-gold
 
+![Slop to Gold: a machine turns AI slop into gold bars by running the code, with the verdicts PASS, PASS+NOTES, FAIL and BLOCKED](assets/header.jpg)
+
 A Claude skill that verifies a GitHub pull request by **running it**, not by reading the diff, and returns a verdict you can trust without reading the code: **PASS**, **PASS+NOTES**, **FAIL** or **BLOCKED**, each backed by command output.
 
 It follows Lauren Tan's (poteto) talk "All Code Is Slop (Except Mine)" and her inverse pyramid of trust: effort goes first where it is deterministic and cheap (the codebase, static analysis, running the change) and human review comes last. The verdict words, the block rule and the lane briefs come from her [pstack](https://github.com/poteto) skills; copies are in `skill/slop-to-gold/references/pstack/` under their MIT licenses.
@@ -26,6 +28,7 @@ scheduled-tasks/         desktop-app scheduled tasks, one folder each (prompt, t
 scripts/package.sh       builds dist/slop-to-gold.skill for uploading
 scripts/sync.py          keeps a local setup in sync with this repo, and private values out of it
 .githooks/               block commits and pushes that contain private terms
+assets/                  the README header image
 AGENTS.md                rules for agents (and people) changing this repo
 ```
 
