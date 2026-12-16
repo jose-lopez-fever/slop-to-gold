@@ -9,6 +9,7 @@ Config (edit these values; everything below refers to them by name)
 - CLONES_ROOT: ~/projects
 - WORKTREES_ROOT: ~/projects/slop-to-gold-worktrees
 - LEDGER: ~/.claude/scheduled-tasks/slop-to-gold-pr-verification/usage.tsv
+- WEEKLY_LIMITS: Monday 16%, Tuesday 32%, Wednesday 48%, Thursday 64%, Friday 80%
 - EXTRA_VERIFY_SKILLS: none. Or per repo, e.g. `your-org/repo-a: .claude/skills/verify-app from branch add-verify-skill` (a verification skill that is not merged yet)
 
 Where things run: this task runs on my laptop, with my own `gh` login. Never touch my working copies (no checkout, stash, reset or edits on their branches), and never stop, reset or migrate services, containers or databases that I already have running. Do all verification in fresh worktrees under WORKTREES_ROOT, and remove each with `git worktree remove --force` when its PR is done, including when the run fails.
@@ -39,12 +40,13 @@ Usage gate (before verifying anything)
 
 Verification is expensive, and my plan's extra usage is on, so running past a limit would spend paid credits. Check the forecast before the first PR and again before each next one.
 
-1. Read usage with `mcp__ccd_session_mgmt__get_usage` (load it with ToolSearch). Take `percentUsed` of the "5-hour limit" window and the "Weekly · all models" window. If the tool fails or reports `unavailable`, don't guess: hold every candidate as in step 4.
+1. Read usage with `mcp__ccd_session_mgmt__get_usage` (load it with ToolSearch). Take `percentUsed` of the "5-hour limit" window and the "Weekly · all models" window. If the tool fails or reports `unavailable`, don't guess: hold every candidate as in step 5.
 2. Cost per PR, in percentage points of each window: the mean of the last 5 rows of LEDGER (tab-separated columns: `date  pr  sha7  changed_lines  5h_before  5h_after  week_before  week_after`; write `pr` as `<owner>/<repo>#<n>`, older rows may have a bare number). Leave out rows where a window reset during the PR (after < before). With fewer than 3 usable rows, assume 10 points of the 5-hour window and 2 points of the weekly window per PR. Scale the estimate for a PR by its changed lines (`additions + deletions`) relative to the ledger rows' mean, but never below the plain mean.
-3. Forecast for this run's candidates (after the 2-PR budget): current usage plus the sum of their estimates, for each window. The run goes ahead only if the 5-hour forecast stays at or under 50%, the weekly forecast stays at or under 30%, and extra usage `spent` has not grown since the last ledger row. Otherwise hold them all.
-4. Holding: verify nothing. On each held head post pending `awaiting approval · est <x>% 5h, <y>% week · patch <id12>`. Send me a push notification (`PushNotification`, if available): `slop-to-gold: <n> PR(s) waiting for your approval, est <x>% of the 5-hour limit`. End the run with a table (repo, PR number, title, changed lines, estimated 5-hour and weekly points), current usage and reset times for both windows, how many of them fit under the limits, and the question: which PRs to verify now (all, some by repo#number, or none). Don't post any other status.
-5. My answer in this session is the approval for exactly the PRs I name, and it overrides the 2-PR budget. Verify them oldest head push first. Before each one, read usage again: stop and ask me again if the 5-hour window is at or over 90%, the weekly window is at or over 80%, or extra usage `spent` has grown. For PRs I decline, leave the `awaiting approval` status; it lapses after 3 hours and the next run asks again.
-6. After each verified PR, read usage again and append its ledger row. A row with other work in the same window overstates the cost; that's the safe direction, so keep it.
+3. Today's weekly limit: the value in WEEKLY_LIMITS for today's weekday, in local time (`date +%A`). Two exceptions use the last value in the list instead: a day that isn't listed, and a day on which the weekly window resets later today (its `resetsAt`, in local time), because until then the usage still belongs to last week's quota.
+4. Forecast for this run's candidates (after the 2-PR budget): current usage plus the sum of their estimates, for each window. The run goes ahead only if the 5-hour forecast stays at or under 50%, the weekly forecast stays at or under today's weekly limit, and extra usage `spent` has not grown since the last ledger row. Otherwise hold them all.
+5. Holding: verify nothing. On each held head post pending `awaiting approval · est <x>% 5h, <y>% week · patch <id12>`. Send me a push notification (`PushNotification`, if available): `slop-to-gold: <n> PR(s) waiting for your approval, est <x>% of the 5-hour limit`. End the run with a table (repo, PR number, title, changed lines, estimated 5-hour and weekly points), current usage and reset times for both windows, today's weekly limit, how many of them fit under the limits, and the question: which PRs to verify now (all, some by repo#number, or none). Don't post any other status.
+6. My answer in this session is the approval for exactly the PRs I name, and it overrides the 2-PR budget. Verify them oldest head push first. Before each one, read usage again: stop and ask me again if the 5-hour window is at or over 90%, the weekly window is at or over 80%, or extra usage `spent` has grown. For PRs I decline, leave the `awaiting approval` status; it lapses after 3 hours and the next run asks again.
+7. After each verified PR, read usage again and append its ledger row. A row with other work in the same window overstates the cost; that's the safe direction, so keep it.
 
 Writing a status
 
@@ -63,7 +65,7 @@ Verifying one PR
 
 Reporting
 
-End with the full report for each PR verified, then a summary with one line per PR: verdict, repo, PR number and title, top blocking finding or top note, and the cost line. Add the usage line: 5-hour and weekly percent before and after the run, and the estimate the gate used.
+End with the full report for each PR verified, then a summary with one line per PR: verdict, repo, PR number and title, top blocking finding or top note, and the cost line. Add the usage line: 5-hour and weekly percent before and after the run, the estimate the gate used and today's weekly limit.
 
 Limits
 

@@ -6,7 +6,7 @@ A wrapper that runs the [slop-to-gold](../../skill/slop-to-gold/SKILL.md) skill 
 
 1. Finds your open PRs (drafts included) in every repo, or in the repos you list.
 2. Skips heads that already have a `slop-to-gold` verdict, and copies the verdict to a new head whose patch is unchanged (a rebase, an amended message), without running anything.
-3. Checks your plan's usage before spending: if verifying would take the 5-hour window over 50% or the weekly one over 30%, it holds the PRs, sends you a push notification and asks which ones to run.
+3. Checks your plan's usage before spending: if verifying would take the 5-hour window over 50% or the weekly one over today's limit, it holds the PRs, sends you a push notification and asks which ones to run.
 4. Verifies at most 2 PRs per run in throwaway git worktrees, never in your working copies, and posts PASS / PASS+NOTES (success), FAIL (failure) or BLOCKED (error) on the head SHA.
 
 The only writes are commit statuses on your own PRs, a usage ledger file and temporary worktrees (plus a clone, if a repo isn't cloned yet under `~/projects`).
@@ -18,6 +18,17 @@ The only writes are commit statuses on your own PRs, a usage ledger file and tem
 3. Set your own values in the **Config** block at the top of the prompt: your `LOGIN`, the repos in scope, PRs to skip, and where your clones live. Either edit the task by hand, or keep them in a private file and let `scripts/sync.py` fill them in (see [Keeping a local setup in sync](../../README.md#keeping-a-local-setup-in-sync)).
 
 The task needs `gh` logged in on the laptop with permission to write commit statuses on the repos in scope (any repo where you can push).
+
+## Weekly limit
+
+The weekly limit grows through the week, so the task can't use up the quota early and doesn't hold PRs when there is plenty left. Set it in `WEEKLY_LIMITS`; the default adds 16 points a day:
+
+| Monday | Tuesday | Wednesday | Thursday | Friday |
+|---|---|---|---|---|
+| 16% | 32% | 48% | 64% | 80% |
+
+- It is compared with your total weekly usage, your own work included, not only what this task spent. The last 20% is never used without asking you.
+- The default assumes a quota that resets around Monday. On the reset day, Friday's limit applies until the reset, because that usage still belongs to last week. If yours resets on another day, reorder the values.
 
 ## Reading the results
 
