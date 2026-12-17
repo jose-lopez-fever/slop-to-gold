@@ -53,7 +53,7 @@ Then ask Claude to verify a PR (`/slop-to-gold owner/repo#123`, a pull URL, or "
 
 ## Run it automatically on your PRs
 
-See [`slop-to-gold-pr-verification`](scheduled-tasks/slop-to-gold-pr-verification/README.md): a scheduled task for the Claude desktop app that verifies your new or changed PRs in any repo, skips heads already verified, checks your usage before spending, and posts the verdict as a `slop-to-gold` commit status.
+See [`slop-to-gold-pr-verification`](scheduled-tasks/slop-to-gold-pr-verification/README.md): a scheduled task for the Claude desktop app that verifies your new or changed PRs in any repo, skips heads already verified, checks your usage before spending, and records each verdict in a local file, without writing anything to GitHub.
 
 ## Keeping a local setup in sync
 
